@@ -76,7 +76,12 @@ comment_type_prefix = true
 
 Bundled themes:
 
-`dark`, `light`, `ayu-light`, `ayu-mirage`, `onedark`, `github-light`, `github-dark`, `catppuccin-latte`, `catppuccin-frappe`, `catppuccin-macchiato`, `catppuccin-mocha`, `everforest-dark`, `everforest-light`, `gruvbox-dark`, `gruvbox-light`, `nord-dark`, `nord-light`, `nord-dark-high-contrast`, `nord-light-high-contrast`, `solarized-light`, `solarized-dark`, `tokyo-night-storm`, `tokyo-night-day`.
+`dark`, `light`, `ansi-dark`, `ansi-light`, `ayu-light`, `ayu-mirage`, `onedark`, `github-light`, `github-dark`, `catppuccin-latte`, `catppuccin-frappe`, `catppuccin-macchiato`, `catppuccin-mocha`, `everforest-dark`, `everforest-light`, `gruvbox-dark`, `gruvbox-light`, `nord-dark`, `nord-light`, `nord-dark-high-contrast`, `nord-light-high-contrast`, `solarized-light`, `solarized-dark`, `tokyo-night-storm`, `tokyo-night-day`.
+
+The `ansi-dark` theme uses the terminal's ANSI 16 colors with a transparent
+background, adapting to your terminal palette. `ansi-light` uses 256 indexed colors
+optimized for light terminal backgrounds. Both are good for terminals without true-color
+support or when you want the UI to match your shell colors.
 
 Local themes:
 
@@ -112,7 +117,7 @@ mode_bg = "#82aaff"
 Notes:
 
 - Every listed color key is required.
-- Color values accept named terminal colors or `#RRGGBB`.
+- Color values accept named terminal colors, `#RRGGBB`, 256-color index (`0`–`255`), or `reset` (transparent/terminal default).
 - `syntax_theme` is optional. When present it must point to a local `.tmTheme` file.
 - Relative `syntax_theme` paths resolve relative to the local theme TOML file.
 - If `syntax_theme` is omitted, tuicr falls back to a bundled dark or light syntax theme based on the local theme background.

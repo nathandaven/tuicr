@@ -2353,6 +2353,14 @@ impl App {
             return Some(Color::Rgb(r, g, b));
         }
 
+        if normalized == "reset" {
+            return Some(Color::Reset);
+        }
+
+        if let Ok(n) = normalized.parse::<u8>() {
+            return Some(Color::Indexed(n));
+        }
+
         match normalized.as_str() {
             "black" => Some(Color::Black),
             "red" => Some(Color::Red),

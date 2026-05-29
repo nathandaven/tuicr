@@ -240,9 +240,9 @@ pub fn format_remote_thread_lines(
         (theme.fg_dim, theme.fg_dim, theme.fg_dim)
     } else {
         (
-            theme.diff_hunk_header,
-            theme.diff_hunk_header,
-            theme.fg_secondary,
+            theme.comment_note,
+            theme.border_focused,
+            theme.fg_primary,
         )
     };
 
