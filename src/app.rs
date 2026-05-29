@@ -1147,6 +1147,8 @@ pub struct App {
     pub pr_range_reload_rx: Option<std::sync::mpsc::Receiver<PrRangeReloadEvent>>,
     /// Whether the inline commit selector panel is visible
     pub show_commit_selector: bool,
+    /// User config preference for commit selector visibility.
+    pub config_show_commits: Option<bool>,
     /// Cached individual/subrange diffs keyed by (start_idx, end_idx) into review_commits
     pub commit_diff_cache: HashMap<(usize, usize), Vec<DiffFile>>,
     /// The combined "all selected" diff, cached for quick restoration
@@ -1619,7 +1621,7 @@ impl App {
                 app.commit_list_scroll_offset = 0;
                 app.visible_commit_count = review_commits.len();
                 app.has_more_commit = false;
-                app.show_commit_selector = true;
+                app.show_commit_selector = app.config_show_commits.unwrap_or(true);
                 app.commit_diff_cache.clear();
             }
             app.review_commits = review_commits;
@@ -1884,6 +1886,7 @@ impl App {
             pr_range_reload_state: None,
             pr_range_reload_rx: None,
             show_commit_selector: false,
+            config_show_commits: None,
             commit_diff_cache: HashMap::new(),
             range_diff_files: None,
             saved_inline_selection: None,
@@ -2763,7 +2766,7 @@ impl App {
             self.commit_list_scroll_offset = 0;
             self.visible_commit_count = mapped.len();
             self.has_more_commit = false;
-            self.show_commit_selector = true;
+            self.show_commit_selector = self.config_show_commits.unwrap_or(true);
             let mut range = (0, mapped.len() - 1);
             // Restore any persisted range scoped to this head SHA. If the
             // restored range exceeds the current commit count (e.g., the PR
