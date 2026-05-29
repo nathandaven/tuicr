@@ -1148,6 +1148,124 @@ impl Theme {
             syntect_theme: EmbeddedThemeName::GruvboxLight,
         })
     }
+
+    /// ANSI dark theme — uses terminal's 16 colors with transparent background.
+    pub fn ansi_dark() -> Self {
+        Self {
+            highlighter: OnceLock::new(),
+
+            panel_bg: Color::Reset,
+            bg_highlight: Color::Indexed(236),
+            fg_primary: Color::White,
+            fg_secondary: Color::LightGreen,
+            fg_dim: Color::DarkGray,
+
+            diff_add: Color::Green,
+            diff_add_bg: Color::Rgb(0, 60, 20),
+            diff_del: Color::Red,
+            diff_del_bg: Color::Rgb(70, 0, 0),
+            diff_context: Color::White,
+            diff_hunk_header: Color::Green,
+            expanded_context_fg: Color::DarkGray,
+
+            syntax_add_bg: Color::Rgb(0, 35, 12),
+            syntax_del_bg: Color::Rgb(45, 0, 0),
+
+            syntax_theme: SyntaxThemeSource::Embedded(EmbeddedThemeName::Base16EightiesDark),
+
+            file_added: Color::Green,
+            file_modified: Color::Yellow,
+            file_deleted: Color::Red,
+            file_renamed: Color::Magenta,
+
+            reviewed: Color::Green,
+            pending: Color::Yellow,
+
+            comment_note: Color::Blue,
+            comment_suggestion: Color::Cyan,
+            comment_issue: Color::Red,
+            comment_praise: Color::Green,
+
+            border_focused: Color::Green,
+            border_unfocused: Color::DarkGray,
+            status_bar_bg: Color::Indexed(235),
+            cursor_color: Color::Yellow,
+            cursor_line_bg: Color::Indexed(237),
+            branch_name: Color::Green,
+            help_indicator: Color::DarkGray,
+
+            message_info_fg: Color::Black,
+            message_info_bg: Color::Green,
+            message_warning_fg: Color::Black,
+            message_warning_bg: Color::Yellow,
+            message_error_fg: Color::White,
+            message_error_bg: Color::Red,
+            update_badge_fg: Color::Black,
+            update_badge_bg: Color::Yellow,
+
+            mode_fg: Color::Black,
+            mode_bg: Color::Green,
+        }
+    }
+
+    /// ANSI light theme — 256 indexed colors for light terminal backgrounds.
+    pub fn ansi_light() -> Self {
+        Self {
+            highlighter: OnceLock::new(),
+
+            panel_bg: Color::Reset,
+            bg_highlight: Color::Indexed(254),
+            fg_primary: Color::Indexed(232),  // near-black
+            fg_secondary: Color::Indexed(236),
+            fg_dim: Color::Indexed(240),
+
+            diff_add: Color::Indexed(22),     // dark green
+            diff_add_bg: Color::Indexed(194), // light green bg
+            diff_del: Color::Indexed(124),    // dark red
+            diff_del_bg: Color::Indexed(224), // light pink bg
+            diff_context: Color::Indexed(232),
+            diff_hunk_header: Color::Indexed(28), // medium green
+            expanded_context_fg: Color::Indexed(242),
+
+            syntax_add_bg: Color::Indexed(194),
+            syntax_del_bg: Color::Indexed(224),
+
+            syntax_theme: SyntaxThemeSource::Embedded(EmbeddedThemeName::Base16OceanLight),
+
+            file_added: Color::Indexed(28),
+            file_modified: Color::Indexed(130), // dark orange
+            file_deleted: Color::Indexed(124),
+            file_renamed: Color::Indexed(90),   // dark magenta
+
+            reviewed: Color::Indexed(28),
+            pending: Color::Indexed(130),
+
+            comment_note: Color::Indexed(25),   // dark blue
+            comment_suggestion: Color::Indexed(30), // dark cyan
+            comment_issue: Color::Indexed(124),
+            comment_praise: Color::Indexed(28),
+
+            border_focused: Color::Indexed(28),
+            border_unfocused: Color::Indexed(246),
+            status_bar_bg: Color::Indexed(253),
+            cursor_color: Color::Indexed(130),
+            cursor_line_bg: Color::Indexed(255),
+            branch_name: Color::Indexed(28),
+            help_indicator: Color::Indexed(246),
+
+            message_info_fg: Color::White,
+            message_info_bg: Color::Indexed(28),
+            message_warning_fg: Color::Indexed(232),
+            message_warning_bg: Color::Indexed(222),
+            message_error_fg: Color::White,
+            message_error_bg: Color::Indexed(124),
+            update_badge_fg: Color::Indexed(232),
+            update_badge_bg: Color::Indexed(222),
+
+            mode_fg: Color::White,
+            mode_bg: Color::Indexed(28),
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -1566,9 +1684,11 @@ pub enum ThemeArg {
     TokyoNightDay,
     EverforestDark,
     EverforestLight,
+    AnsiDark,
+    AnsiLight,
 }
 
-const THEME_CHOICES: [(&str, ThemeArg); 23] = [
+const THEME_CHOICES: [(&str, ThemeArg); 25] = [
     ("dark", ThemeArg::Dark),
     ("light", ThemeArg::Light),
     ("ayu-light", ThemeArg::AyuLight),
@@ -1592,6 +1712,8 @@ const THEME_CHOICES: [(&str, ThemeArg); 23] = [
     ("tokyo-night-day", ThemeArg::TokyoNightDay),
     ("everforest-dark", ThemeArg::EverforestDark),
     ("everforest-light", ThemeArg::EverforestLight),
+    ("ansi-dark", ThemeArg::AnsiDark),
+    ("ansi-light", ThemeArg::AnsiLight),
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -1709,6 +1831,8 @@ pub fn resolve_theme(arg: ThemeArg) -> Theme {
         ThemeArg::TokyoNightDay => Theme::tokyo_night_day(),
         ThemeArg::EverforestDark => Theme::everforest_dark(),
         ThemeArg::EverforestLight => Theme::everforest_light(),
+        ThemeArg::AnsiDark => Theme::ansi_dark(),
+        ThemeArg::AnsiLight => Theme::ansi_light(),
     }
 }
 
@@ -1851,6 +1975,15 @@ fn is_supported_color_value(value: &str) -> bool {
         return hex.len() == 6 && hex.chars().all(|ch| ch.is_ascii_hexdigit());
     }
 
+    if normalized == "reset" {
+        return true;
+    }
+
+    // bare number 0-255 → indexed color
+    if normalized.parse::<u8>().is_ok() {
+        return true;
+    }
+
     matches!(
         normalized.as_str(),
         "black"
@@ -1889,6 +2022,15 @@ fn parse_color_value(value: &str) -> Option<Color> {
         let g = u8::from_str_radix(&hex[2..4], 16).ok()?;
         let b = u8::from_str_radix(&hex[4..6], 16).ok()?;
         return Some(Color::Rgb(r, g, b));
+    }
+
+    if normalized == "reset" {
+        return Some(Color::Reset);
+    }
+
+    // bare number 0-255 → indexed color
+    if let Ok(n) = normalized.parse::<u8>() {
+        return Some(Color::Indexed(n));
     }
 
     Some(match normalized.as_str() {
