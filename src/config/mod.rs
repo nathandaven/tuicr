@@ -44,6 +44,7 @@ pub struct AppConfig {
     pub backend: Option<String>,
     pub comment_types: Option<Vec<CommentTypeConfig>>,
     pub show_file_list: Option<bool>,
+    pub show_commits: Option<bool>,
     pub diff_view: Option<String>,
     pub ignore_whitespace: Option<bool>,
     pub wrap: Option<bool>,
@@ -77,6 +78,7 @@ const KNOWN_KEYS: &[&str] = &[
     "backend",
     "comment_types",
     "show_file_list",
+    "show_commits",
     "diff_view",
     "ignore_whitespace",
     "wrap",
@@ -281,6 +283,7 @@ fn load_config_from_path(path: &Path) -> Result<ConfigLoadOutcome> {
             .get("comment_types")
             .and_then(|v| parse_comment_types(v, &mut warnings)),
         show_file_list: read_bool(table, "show_file_list", &mut warnings),
+        show_commits: read_bool(table, "show_commits", &mut warnings),
         diff_view: read_enum(
             table,
             "diff_view",
