@@ -341,7 +341,7 @@ where
                 _ => RemoteCommentSide::Right,
             };
 
-            let is_resolved = root.resolution.as_ref().map(|r| r.user.is_some()).unwrap_or(false);
+            let is_resolved = root.resolution.is_some();
 
             let mut comments = Vec::new();
             // Root comment first.
